@@ -83,25 +83,34 @@
   .stage.many .char-name{font-size:10.5px;padding:0 6px}
   .stage.many .shout{font-size:11px;padding:1px 6px;top:-9px}
   .shout{
-    position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-4deg);
+    position:absolute;left:50%;top:-14px;transform:translateX(var(--shout-x,-50%)) rotate(-4deg);
     background:var(--bubble);border:2px solid var(--accent);color:var(--text);
     border-radius:14px;padding:2px 9px;font-size:13px;font-weight:800;white-space:nowrap;
     box-shadow:var(--shadow);z-index:5;animation:shout-pop .3s ease-out;
   }
   .shout[hidden]{display:none}
 
-  .bubble-wrap{position:absolute;left:46%;top:12px;transform:translateX(-50%);z-index:30;width:max-content;max-width:min(70%,520px)}
-  @media (min-width:1024px){.bubble-wrap{left:50%;max-width:min(86%,560px)}}
-  .bubble{
-    position:relative;background:var(--bubble);border:2px solid var(--border);border-radius:22px;
-    padding:9px 16px;box-shadow:var(--shadow);font-size:15.5px;line-height:1.45;
-    animation:bubble-pop .32s ease-out;
+  /* per-character speech bubbles, anchored above each speaker's head */
+  #bubbles{position:absolute;inset:0;z-index:30;pointer-events:none}
+  .speech-bubble{
+    position:absolute;width:max-content;max-width:min(330px,46%);z-index:1;
+    background:var(--bubble);border:2px solid var(--bc,var(--border));border-radius:20px;
+    padding:8px 14px;box-shadow:var(--shadow);font-size:15px;line-height:1.45;
+    animation:bubble-pop .32s ease-out;transition:left .55s ease,top .55s ease,opacity .35s ease;
+    overflow-wrap:anywhere;
   }
-  .bubble .who{font-weight:800;color:var(--accent);margin-right:8px}
-  .bubble::after{
-    content:"";position:absolute;left:50%;bottom:-9px;width:15px;height:15px;
+  .speech-bubble.main{z-index:2}
+  .speech-bubble.small{max-width:min(205px,34%);font-size:13px;padding:6px 11px;border-radius:16px}
+  .speech-bubble.leaving{opacity:0}
+  .speech-bubble .who{font-weight:800;color:var(--accent);margin-right:7px}
+  .speech-bubble::after{
+    content:"";position:absolute;left:var(--tail-x,50%);bottom:-8px;width:14px;height:14px;
     transform:translateX(-50%) rotate(45deg);background:var(--bubble);
-    border-right:2px solid var(--border);border-bottom:2px solid var(--border);
+    border-right:2px solid var(--bc,var(--border));border-bottom:2px solid var(--bc,var(--border));
+  }
+  .speech-bubble.tail-top::after{
+    bottom:auto;top:-8px;border-right:none;border-bottom:none;
+    border-left:2px solid var(--bc,var(--border));border-top:2px solid var(--bc,var(--border));
   }
   .typing{display:inline-flex;gap:4px;vertical-align:middle}
   .typing i{width:8px;height:8px;border-radius:50%;background:var(--dim);animation:typing-dot 1.1s ease-in-out infinite}
@@ -242,7 +251,8 @@
     .quick{gap:5px;padding-top:6px}
     .quick button{padding:3px 9px;font-size:12.5px}
     footer{font-size:10.5px;padding-bottom:6px}
-    .bubble{font-size:14.5px;padding:8px 13px}
+    .speech-bubble{font-size:13px;padding:6px 10px;max-width:min(215px,58%)}
+    .speech-bubble.small{font-size:11.5px;padding:5px 8px;max-width:min(145px,40%)}
     .party-banner{top:34%}
     .empty{padding:8px 12px;font-size:13px;line-height:1.55}
     .empty strong{font-size:15px}
@@ -263,7 +273,7 @@
   @keyframes act-jump{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(5px) scale(1.05,.93)}55%{transform:translateY(-38px) scale(.97,1.06)}80%{transform:translateY(0) scale(1.03,.96)}100%{transform:translateY(0) scale(1,1)}}
   @keyframes bubble-pop{0%{transform:scale(.72) translateY(6px);opacity:0}60%{transform:scale(1.05) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}
   @keyframes banner-pop{0%{transform:translateX(-50%) rotate(-3deg) scale(.4);opacity:0}60%{transform:translateX(-50%) rotate(2deg) scale(1.12);opacity:1}100%{transform:translateX(-50%) rotate(-3deg) scale(1)}}
-  @keyframes shout-pop{0%{transform:translateX(-50%) rotate(-10deg) scale(.4);opacity:0}60%{transform:translateX(-50%) rotate(3deg) scale(1.15);opacity:1}100%{transform:translateX(-50%) rotate(-4deg) scale(1)}}
+  @keyframes shout-pop{0%{transform:translateX(var(--shout-x,-50%)) rotate(-10deg) scale(.4);opacity:0}60%{transform:translateX(var(--shout-x,-50%)) rotate(3deg) scale(1.15);opacity:1}100%{transform:translateX(var(--shout-x,-50%)) rotate(-4deg) scale(1)}}
   @keyframes typing-dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
   @keyframes confetti-fall{0%{transform:translateY(-6vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(56vh) rotate(660deg);opacity:.85}}
   @keyframes star-twinkle{from{transform:scale(.7) rotate(-8deg);opacity:.55}to{transform:scale(1.25) rotate(10deg);opacity:1}}
@@ -275,7 +285,7 @@
   @media (prefers-reduced-motion: reduce){
     .char-inner,.stage.partying .char-inner,.char.talking .char-inner,.char.pop .char-inner,
     .char.act-spin .char-inner,.char.act-dash .char-inner,.char.act-wiggle .char-inner,.char.act-jump .char-inner,
-    .bubble,.party-banner,.shout,.typing i,.confetti,.star,.speed-line,.clone,.stage.shaking,.float-note{
+    .speech-bubble,.party-banner,.shout,.typing i,.confetti,.star,.speed-line,.clone,.stage.shaking,.float-note{
       animation:none !important;
     }
     .char{transition:none}
@@ -342,11 +352,7 @@
     <div class="fx" id="fx" aria-hidden="true"></div>
     <div id="chars"></div>
 
-    <div class="bubble-wrap">
-      <div class="bubble" id="bubble" role="status" aria-live="polite">
-        <span class="who display" id="bubbleWho">烏薩齊</span><span id="bubbleText">烏拉！你來啦！</span><span class="typing" id="typing" hidden aria-label="打字中"><i></i><i></i><i></i></span>
-      </div>
-    </div>
+    <div id="bubbles" aria-live="polite"></div>
 
     <div class="party-banner display" id="partyBanner" hidden>★ 全員派對 ★</div>
 
@@ -899,8 +905,9 @@ function layoutChars(popKind){
     place(kind, clamp(x,8,92), total>=9?41:33, baseW*0.74, 10+idx);
   });
   ALL.forEach(function(kind){
-    if(stageList.indexOf(kind)<0){ charEls[kind].btn.hidden=true; hideShout(kind); }
+    if(stageList.indexOf(kind)<0){ charEls[kind].btn.hidden=true; hideShout(kind); removeBubble(kind,true); }
   });
+  layoutBubbles();
   if(popKind && charEls[popKind] && !charEls[popKind].btn.hidden){
     var b=charEls[popKind].btn;
     b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
@@ -916,8 +923,11 @@ function doAction(kind, action){
   b.classList.add(action||pick(ACTIONS));
   setTimeout(function(){ b.classList.remove(action); },750);
 }
-function showShout(kind, text){
+function showShout(kind, text, lift){
   var s=charEls[kind].shout;
+  var leftPct=parseFloat(charEls[kind].btn.style.left)||50;
+  s.style.setProperty("--shout-x", leftPct<16 ? "-16%" : (leftPct>84 ? "-84%" : "-50%"));
+  s.style.top=(-14-(lift||0))+"px";
   s.textContent=text; s.hidden=false;
   s.style.animation="none"; void s.offsetWidth; s.style.animation="";
 }
@@ -926,17 +936,165 @@ function setTalking(kind){
   ALL.forEach(function(c){ charEls[c].btn.classList.toggle("talking", c===kind); });
 }
 
-function setBubble(kind, text){
-  $("bubbleWho").textContent=CHARACTERS[kind].name;
-  $("bubbleText").textContent=text;
-  $("typing").hidden=true;
-  var b=$("bubble");
-  b.style.animation="none"; void b.offsetWidth; b.style.animation="";
+/* ---------- per-character speech bubbles ----------
+   Each bubble anchors above its speaker's head (tail points at the
+   character), clamps inside the stage, staggers height against
+   neighbours, and at most 3 show at once — the rest queue. */
+var bubbleActive={}, bubbleQueue=[], bubbleSeq=0;
+function charGeom(kind){
+  var btn=charEls[kind].btn, img=charEls[kind].img;
+  var sw=stage.clientWidth||1, sh=stage.clientHeight||1;
+  var leftPct=parseFloat(btn.style.left)||50;
+  var bottomPct=parseFloat(btn.style.bottom)||6.5;
+  var widthPct=parseFloat(btn.style.width)||20;
+  var w=widthPct/100*sw;
+  var ratio=(img.naturalWidth&&img.naturalHeight)?img.naturalHeight/img.naturalWidth:1.05;
+  var h=w*ratio;
+  return { cx:leftPct/100*sw, top:sh-bottomPct/100*sh-h, sw:sw, sh:sh };
+}
+function layoutBubbles(){
+  var items=Object.keys(bubbleActive).map(function(k){ return bubbleActive[k]; })
+    .filter(function(it){ return !it.leaving; });
+  items.forEach(function(it){ it.geom=charGeom(it.kind); it.w=it.el.offsetWidth; it.h=it.el.offsetHeight; });
+  items.sort(function(a,b){ return a.geom.cx-b.geom.cx; });
+  var placed=[];
+  items.forEach(function(it){
+    var level=0, clash=true;
+    while(clash && level<3){
+      clash=placed.some(function(p){
+        return p.level===level && Math.abs(p.geom.cx-it.geom.cx) < (p.w+it.w)/2+10;
+      });
+      if(clash) level++;
+    }
+    it.level=level; placed.push(it);
+  });
+  items.forEach(function(it){
+    var g=it.geom;
+    it.left=clamp(g.cx-it.w/2, 6, Math.max(6, g.sw-it.w-6));
+    var lift=it.level*Math.min(it.h+8, 52);
+    it.top=clamp(g.top-it.h-12-lift, 6, Math.max(6, g.sh-it.h-6));
+    /* keep clear of the voice button in the top-right corner */
+    if(it.top<58 && it.left+it.w>g.sw-62) it.left=Math.max(6, g.sw-62-it.w);
+  });
+  /* main bubble keeps its spot; others slide down/sideways out of overlap
+     (matters on short phone stages where upward stagger hits the ceiling) */
+  var order=items.slice().sort(function(a,b){
+    return (a.size==="main"?0:1)-(b.size==="main"?0:1) || a.seq-b.seq;
+  });
+  var done=[];
+  order.forEach(function(it){
+    for(var tries=0; tries<5; tries++){
+      var hit=null;
+      for(var i=0;i<done.length;i++){
+        var p=done[i];
+        if(it.left < p.left+p.w+6 && it.left+it.w+6 > p.left &&
+           it.top < p.top+p.h+6 && it.top+it.h+6 > p.top){ hit=p; break; }
+      }
+      if(!hit) break;
+      if(hit.top+hit.h+8+it.h <= it.geom.sh-4){
+        it.top=hit.top+hit.h+8;
+      }else if(it.geom.cx <= hit.geom.cx && hit.left-it.w-8 >= 6){
+        it.left=hit.left-it.w-8;
+      }else if(hit.left+hit.w+8+it.w <= it.geom.sw-6){
+        it.left=hit.left+hit.w+8;
+      }else{
+        it.top=clamp(hit.top+hit.h+8, 6, Math.max(6, it.geom.sh-it.h-6));
+        break;
+      }
+    }
+    done.push(it);
+  });
+  items.forEach(function(it){
+    it.el.style.left=it.left+"px";
+    it.el.style.top=it.top+"px";
+    it.el.classList.toggle("tail-top", it.top>it.geom.top+4);
+    it.el.style.setProperty("--tail-x", clamp(it.geom.cx-it.left, 16, Math.max(16,it.w-16))+"px");
+  });
+}
+function bubbleContent(el, kind, text, typing){
+  el.innerHTML="";
+  var who=document.createElement("span");
+  who.className="who display"; who.textContent=CHARACTERS[kind].name;
+  el.appendChild(who);
+  if(typing){
+    var t=document.createElement("span");
+    t.className="typing"; t.setAttribute("aria-label","打字中");
+    t.innerHTML="<i></i><i></i><i></i>";
+    el.appendChild(t);
+  }else{
+    el.appendChild(document.createTextNode(text));
+  }
+}
+function armBubbleTimer(it, hold){
+  clearTimeout(it.timer);
+  if(hold>0) it.timer=setTimeout(function(){ expireBubble(it.kind); }, hold);
+}
+function showBubbleNow(item){
+  var el=document.createElement("div");
+  el.className="speech-bubble "+(item.size==="small"?"small":"main");
+  el.style.setProperty("--bc", CHARACTERS[item.kind].dot);
+  bubbleContent(el, item.kind, item.text, item.typing);
+  $("bubbles").appendChild(el);
+  var it={ kind:item.kind, size:item.size, el:el, seq:++bubbleSeq, timer:null, leaving:false };
+  bubbleActive[item.kind]=it;
+  layoutBubbles();
+  armBubbleTimer(it, item.hold);
+  return it;
+}
+function removeBubble(kind, instant, noPromote){
+  var it=bubbleActive[kind];
+  bubbleQueue=bubbleQueue.filter(function(q){ return q.kind!==kind; });
+  if(!it) return;
+  clearTimeout(it.timer);
+  delete bubbleActive[kind];
+  if(instant){ it.el.remove(); }
+  else{
+    it.leaving=true; it.el.classList.add("leaving");
+    setTimeout(function(){ it.el.remove(); }, 380);
+  }
+  if(!noPromote) promoteBubbles();
+  layoutBubbles();
+}
+function expireBubble(kind){ removeBubble(kind, false); }
+function promoteBubbles(){
+  while(Object.keys(bubbleActive).length<3 && bubbleQueue.length){
+    var next=bubbleQueue.shift();
+    if(!charEls[next.kind].btn.hidden) showBubbleNow(next);
+  }
+}
+function setBubble(kind, text, opts){
+  opts=opts||{};
+  var size=opts.size==="small" ? "small" : "main";
+  var hold=opts.hold!=null ? opts.hold : (size==="small" ? 2700 : 3400);
+  var item={ kind:kind, text:text, size:size, hold:hold, typing:!!opts.typing };
+  var existing=bubbleActive[kind];
+  if(existing && !existing.leaving){
+    existing.size=size;
+    existing.el.className="speech-bubble "+(size==="small"?"small":"main");
+    bubbleContent(existing.el, kind, text, item.typing);
+    existing.el.style.animation="none"; void existing.el.offsetWidth; existing.el.style.animation="";
+    layoutBubbles();
+    armBubbleTimer(existing, hold);
+    return;
+  }
+  if(Object.keys(bubbleActive).length>=3){
+    if(size==="main"){
+      var smalls=Object.keys(bubbleActive).map(function(k){ return bubbleActive[k]; })
+        .filter(function(it){ return it.size==="small"; })
+        .sort(function(a,b){ return a.seq-b.seq; });
+      if(smalls.length){ removeBubble(smalls[0].kind, true, true); showBubbleNow(item); return; }
+      bubbleQueue=bubbleQueue.filter(function(q){ return q.kind!==kind; });
+      bubbleQueue.unshift(item);
+      return;
+    }
+    bubbleQueue=bubbleQueue.filter(function(q){ return q.kind!==kind; });
+    bubbleQueue.push(item);
+    return;
+  }
+  showBubbleNow(item);
 }
 function setTyping(kind){
-  $("bubbleWho").textContent=CHARACTERS[kind].name;
-  $("bubbleText").textContent="";
-  $("typing").hidden=false;
+  setBubble(kind, "", { size:"main", hold:0, typing:true });
 }
 function setNotice(text){ $("notice").textContent=text||""; }
 
@@ -990,8 +1148,18 @@ function spawnFx(){
   });
 }
 function cycleShouts(){
+  var lucky=shuffle(onStage()).slice(0,3);
+  var sorted=lucky.slice().sort(function(a,b){
+    return (parseFloat(charEls[a].btn.style.left)||0)-(parseFloat(charEls[b].btn.style.left)||0);
+  });
+  var liftOf={}, prevLeft=-99, prevLift=0;
+  sorted.forEach(function(kind){
+    var left=parseFloat(charEls[kind].btn.style.left)||50;
+    var lift=(left-prevLeft<24 && prevLift===0) ? 26 : 0;
+    liftOf[kind]=lift; prevLeft=left; prevLift=lift;
+  });
   onStage().forEach(function(kind){
-    if(Math.random()<0.82) showShout(kind, pick(CHARACTERS[kind].shouts));
+    if(lucky.indexOf(kind)>=0) showShout(kind, pick(CHARACTERS[kind].shouts), liftOf[kind]);
     else hideShout(kind);
   });
 }
@@ -1006,7 +1174,7 @@ function startParty(announce){
   bannerTimer=setTimeout(function(){ $("partyBanner").hidden=true; }, 1900);
   spawnFx(); cycleShouts();
   clearInterval(shoutTimer);
-  shoutTimer=setInterval(cycleShouts, 950);
+  shoutTimer=setInterval(cycleShouts, 2600);
   clearTimeout(partyTimer);
   partyTimer=setTimeout(stopParty, 6800);
   if(announce){
@@ -1046,20 +1214,25 @@ function speakLine(kind, text){
   });
 }
 function presentReplies(replies){
+  /* Bubbles pop up together over each speaker (main large, interjections
+     small, max 3 with the rest queued) while voices take turns. */
+  replies.forEach(function(reply, idx){
+    setTimeout(function(){
+      setBubble(reply.character, reply.text, { size: idx===0 ? "main" : "small" });
+    }, idx*550);
+  });
   var chain=Promise.resolve();
   replies.forEach(function(reply){
     chain=chain.then(function(){
-      setBubble(reply.character, reply.text);
       doAction(reply.character, reply.mood==="excited" ? pick(["act-jump","act-spin"]) : "act-jump");
       if(reply.character==="usagi"){
         if(reply.mood==="excited") setPose(pick(["jump","cheer"]));
         else if(reply.mood==="happy") setPose("laugh");
       }
-      if(settings.crazy>=2) showShout(reply.character, pick(CHARACTERS[reply.character].shouts));
       return speakLine(reply.character, reply.text);
     });
   });
-  return chain.then(function(){ if(!stage.classList.contains("partying")) ALL.forEach(hideShout); });
+  return chain;
 }
 
 function fmtTime(ts){
@@ -1131,11 +1304,8 @@ function poke(kind){
   var line=pick(CHARACTERS[kind].poke);
   doAction(kind);
   if(kind==="usagi") setPose(pick(USAGI_POSES).id);
-  if(settings.crazy>=2) showShout(kind, pick(CHARACTERS[kind].shouts));
   setBubble(kind, line);
-  speakLine(kind, line).then(function(){
-    if(!stage.classList.contains("partying")) hideShout(kind);
-  });
+  speakLine(kind, line);
 }
 
 /* ---------- chips & controls ---------- */
